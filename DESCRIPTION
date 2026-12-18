@@ -18,6 +18,9 @@ Description: Functions for the blended generalised extreme value (bGEV)
     Formalises, extends and tests the code that accompanies Castro-Camilo, Huser
     and Rue (2022) <doi:10.1002/env.2742>.
 License: GPL (>= 3)
+Suggests:
+    quarto
+VignetteBuilder: quarto
 Config/roxygen2/version: 8.1.0
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

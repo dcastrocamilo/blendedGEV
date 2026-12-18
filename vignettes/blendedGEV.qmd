@@ -1,0 +1,145 @@
+---
+title: "The blended generalised extreme value distribution"
+bibliography: references.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{The blended generalised extreme value distribution}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+This vignette introduces the blended generalised extreme value (bGEV)
+distribution, which blendedGEV implements. The bGEV keeps the upper tail of a
+generalised extreme value (GEV) distribution and replaces its lower tail with a
+Gumbel tail, so that the support no longer depends on the parameters. We first
+present the GEV and the limitation that motivates the bGEV, then define the bGEV
+and what it solves, and close with what it does not solve. The vignette is
+theoretical and contains no code.
+
+## The GEV distribution
+
+Let $M_n = \max(Y_1, \ldots, Y_n)$ be the maximum of $n$ independent and
+identically distributed random variables, such as the largest daily rainfall in
+a year. If there are sequences $a_n > 0$ and $b_n$ such that $(M_n - b_n)/a_n$
+converges in distribution to a non-degenerate distribution, then that
+distribution is a GEV [@coles2001, Theorem 3.1], with distribution function
+
+$$
+F(x; \mu, \sigma, \xi) = \exp\left\{ -\left[ 1 + \xi \, \frac{x - \mu}{\sigma}
+\right]^{-1/\xi} \right\},
+$$ {#eq-gev}
+
+defined for $1 + \xi (x - \mu)/\sigma > 0$, where $\mu \in \mathbb{R}$ is the
+location, $\sigma > 0$ the scale and $\xi \in \mathbb{R}$ the shape parameter.
+The case $\xi = 0$ is the limit of @eq-gev as $\xi \to 0$, the Gumbel
+distribution $F(x) = \exp\{-\exp[-(x - \mu)/\sigma]\}$, defined on the whole
+real line. This result justifies fitting the GEV to maxima over blocks of
+observations, such as annual maxima, when the blocks are long enough for the
+limit to be a good approximation.
+
+The shape parameter determines the upper tail and the support:
+
+- $\xi > 0$ (Fréchet type): heavy upper tail, and a lower endpoint at $\mu -
+  \sigma/\xi$;
+- $\xi = 0$ (Gumbel type): light upper tail, and support on the whole real line;
+- $\xi < 0$ (reversed Weibull type): bounded upper tail, with an upper endpoint
+  at $\mu - \sigma/\xi$.
+
+## Limitations of the GEV
+
+**The support of the GEV depends on its parameters** whenever $\xi \neq 0$. With
+$\mu = 10$, $\sigma = 2$ and $\xi = 0.2$, the lower endpoint is 0; with $\xi =
+0.4$ and the same $\mu$ and $\sigma$, it moves to 5, and every observation
+between 0 and 5 then has density zero. The log-likelihood is $-\infty$ for any
+parameter value that leaves an observation outside the support, so the data
+restrict the parameter space, and a numerical optimiser has to stay inside that
+region.
+
+The restriction is harder to handle in regression models, where $\mu$, $\sigma$
+or $\xi$ depend on covariates. Each observation $y_i$ then has its own endpoint,
+$\mu_i - \sigma_i/\xi_i$ for $\xi_i > 0$, and every one of them has to stay
+below its observation. In latent Gaussian models, such as those fitted with
+R-INLA, the latent effects follow Gaussian distributions on the whole real line,
+so any value of them can move an endpoint past an observation and make the
+likelihood zero. The posterior distribution then carries constraints that a
+Gaussian approximation cannot represent, and this is the problem that motivates
+the bGEV [@castro-camilo2022].
+
+The dependence of the support on the parameters also makes maximum likelihood
+estimation of the GEV a non-regular problem: the maximum likelihood estimator
+has its usual asymptotic properties only for $\xi > -0.5$ [@smith1985].
+
+## The bGEV distribution
+
+The bGEV [@castro-camilo2022] is defined for $\xi \geq 0$. Let $F$ be the GEV
+distribution function of @eq-gev, with $\xi \geq 0$, and let $a = F^{-1}(p_a)$
+and $b = F^{-1}(p_b)$ be two of its quantiles, with $0 < p_a < p_b < 1$. The
+bGEV distribution function is
+
+$$
+H(x; \mu, \sigma, \xi) = F(x; \mu, \sigma, \xi)^{\,w(x)} \,
+G(x; \tilde\mu, \tilde\sigma)^{\,1 - w(x)},
+$$ {#eq-bgev}
+
+where $G$ is a Gumbel distribution function and $w$ is a weight that goes from 0
+to 1 between $a$ and $b$. The Gumbel parameters are chosen so that $G$ agrees
+with $F$ at both quantiles, $G(a) = p_a$ and $G(b) = p_b$, which gives
+
+$$
+\tilde\sigma = \frac{b - a}{\log(-\log p_a) - \log(-\log p_b)}, \qquad
+\tilde\mu = a + \tilde\sigma \log(-\log p_a).
+$$
+
+The weight is the distribution function of a Beta($c_1$, $c_2$) distribution
+evaluated at $(x - a)/(b - a)$, so that $w(x) = 0$ for $x \leq a$ and $w(x) = 1$
+for $x \geq b$. The bGEV therefore has three regions: below $a$ it is the Gumbel
+$G$, above $b$ it is the GEV $F$, and between $a$ and $b$ it blends the two.
+Since the derivative of the weight is zero at $a$ and at $b$ when $c_1, c_2 >
+1$, the density of $H$ is continuous. The original implementation of the bGEV
+([dcastrocamilo/bGEV](https://github.com/dcastrocamilo/bGEV)) uses $p_a = 0.1$,
+$p_b = 0.2$ and $c_1 = c_2 = 5$. When $\xi = 0$, $F$ is itself a Gumbel
+distribution, $G$ coincides with $F$, and the bGEV reduces to the Gumbel.
+
+**The bGEV solves the problem of the parameter-dependent support.** Below $a$
+the bGEV is a Gumbel distribution, which has no lower endpoint, so $H(x) > 0$
+for every real $x$ and every value of $\mu$, $\sigma > 0$ and $\xi \geq 0$. No
+observation can fall outside the support, and covariates and latent Gaussian
+effects can enter the parameters without constraints. R-INLA implements the bGEV
+as the likelihood family `"bgev"`, and @vandeskog2022 use it to model sub-daily
+precipitation extremes.
+
+**The upper tail is the same as that of the GEV.** Above $b$ the bGEV equals
+$F$, so its quantiles of probability $p \geq p_b$ are the GEV quantiles, with
+the same $\mu$, $\sigma$ and $\xi$. For $p_b = 0.2$, this holds for every return
+level with a return period of at least $1/(1 - p_b) = 1.25$ blocks, which
+includes the return periods of 10, 50 or 100 years usually reported for annual
+maxima.
+
+## Caveats
+
+**The bGEV covers only $\xi \geq 0$.** It does not apply to data with a bounded
+upper tail, such as variables with a physical upper limit, which call for $\xi <
+0$. For $\xi < 0$ the GEV has an upper endpoint that depends on the parameters,
+and blending the lower tail does not remove it.
+
+**Below $b$, the bGEV is not a GEV.** The limit result that justifies the GEV
+applies only to the part of the bGEV above $b$, where the two distributions
+coincide. Probabilities of block maxima below $b$, which make up the lowest 20%
+of them for $p_b = 0.2$, come from the Gumbel tail and the blending, and have no
+justification from extreme value theory. This is the intended trade-off, since
+the quantities of interest, such as return levels, lie in the upper tail.
+
+**The mixing parameters are fixed, not estimated.** The values of $p_a$, $p_b$,
+$c_1$ and $c_2$ are chosen by the user. Different choices change the
+distribution below $b$, and the choice of $p_b$ also sets where the bGEV starts
+to coincide with the GEV.
+
+**The parameters $\mu$ and $\sigma$ belong to $F$, not to $H$.** They are the
+location and scale of the GEV in @eq-bgev, and in general they are not the
+location and scale of the bGEV in the usual sense: for example, the mean of $H$
+differs from the mean of the GEV with the same parameters.
+
+## References
+
+::: {#refs}
+:::
