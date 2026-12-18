@@ -2,17 +2,19 @@
 format:
   gfm:
     default-image-extension: ""
+bibliography: references.bib
+link-citations: true
 ---
 
 <!-- README.md is generated from README.qmd. Please edit that file -->
 
-```{r}
+```{r setup}
 #| include: false
 knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>",
-  fig.path = "man/figures/README-",
-  out.width = "100%"
+    collapse = TRUE,
+    comment = "#>",
+    fig.path = "man/figures/README-",
+    out.width = "100%"
 )
 ```
 
@@ -21,42 +23,29 @@ knitr::opts_chunk$set(
 <!-- badges: start -->
 <!-- badges: end -->
 
-The goal of blendedGEV is to ...
+> **Work in progress.** The package is under active development: functions,
+> arguments and results may change without notice, and it is not yet ready for
+> use in applied work.
+
+blendedGEV is an R package for the blended generalised extreme value (bGEV)
+distribution. It formalises, expands and tests the functions available in the
+[bGEV](https://github.com/dcastrocamilo/bGEV) repository, which holds the R code
+that reproduces the simulation studies and the data application
+in @castro-camilo2022. That code was written to reproduce the article, and this
+package turns it into documented, tested functions for general use. Related work
+on the bGEV distribution includes @vandeskog2021 and @vandeskog2022.
 
 ## Installation
 
-You can install the development version of blendedGEV from [GitHub](https://github.com/) with:
+You can install the development version of blendedGEV from
+[GitHub](https://github.com/dcastrocamilo/blendedGEV) with:
 
 ``` r
 # install.packages("pak")
 pak::pak("dcastrocamilo/blendedGEV")
 ```
 
-## Example
+## References
 
-This is a basic example which shows you how to solve a common problem:
-
-```{r}
-#| label: example
-library(blendedGEV)
-## basic example code
-```
-
-What is special about using `README.qmd` instead of just `README.md`? You can include R chunks like so:
-
-```{r}
-#| label: cars
-summary(cars)
-```
-
-You'll still need to render `README.qmd` regularly, to keep `README.md` up-to-date. `devtools::build_readme()` is handy for this.
-
-You can also embed plots, for example:
-
-```{r}
-#| label: pressure
-#| echo: false
-plot(pressure)
-```
-
-In that case, don't forget to commit and push the resulting figure files, so they display on GitHub and CRAN.
+::: {#refs}
+:::
