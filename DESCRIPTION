@@ -1,9 +1,22 @@
 Package: blendedGEV
-Title: What the Package Does (One Line, Title Case)
+Title: The Blended Generalised Extreme Value Distribution
 Version: 0.0.0.9000
-Authors@R: 
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
-Description: What the package does (one paragraph).
+Authors@R: c(
+    person(
+        "Daniela", "Castro-Camilo", role = "aut",
+        comment = c(ORCID = "0000-0002-7536-4613")
+    ),
+    person(
+        "Fernando", "Mayer", , "fernando.mayer@ufpr.br", role = c("aut", "cre"),
+        comment = c(ORCID = "0000-0001-5115-338X")
+    )
+    )
+Description: Functions for the blended generalised extreme value (bGEV)
+    distribution, which joins the left tail of a Gumbel distribution to the
+    right tail of a generalised extreme value distribution with positive shape
+    parameter, so that the support does not depend on the parameters.
+    Formalises, extends and tests the code that accompanies Castro-Camilo, Huser
+    and Rue (2022) <doi:10.1002/env.2742>.
 License: GPL (>= 3)
 Config/roxygen2/version: 8.1.0
 Encoding: UTF-8
