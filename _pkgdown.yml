@@ -1,0 +1,12 @@
+url: ~
+template:
+  bootstrap: 5
+  math-rendering: katex
+
+reference:
+  - title: The bGEV distribution
+    contents:
+      - bgev
+  - title: The GEV distribution
+    contents:
+      - gev
