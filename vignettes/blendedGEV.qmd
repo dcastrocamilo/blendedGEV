@@ -14,7 +14,8 @@ generalised extreme value (GEV) distribution and replaces its lower tail with a
 Gumbel tail, so that the support no longer depends on the parameters. We first
 present the GEV and the limitation that motivates the bGEV, then define the bGEV
 and what it solves, and close with what it does not solve. The vignette is
-theoretical and contains no code.
+theoretical, and its only code draws @fig-dens with the functions of the
+package.
 
 ## The GEV distribution
 
@@ -115,6 +116,64 @@ level with a return period of at least $1/(1 - p_b) = 1.25$ blocks, which
 includes the return periods of 10, 50 or 100 years usually reported for annual
 maxima.
 
+The densities in @fig-dens are drawn for $\mu = 0$, $\sigma = 1$ and $\xi =
+0.4$. They coincide above $b$. Below $a$ the bGEV density is the Gumbel density,
+which stays positive past the lower endpoint of the GEV at $\mu - \sigma/\xi =
+-2.5$, and between $a$ and $b$ the bGEV density has a second, local mode,
+discussed under Caveats.
+
+```{r fig-dens}
+#| message: false
+#| fig-width: 7
+#| fig-height: 6
+#| fig-cap: >-
+#|   Densities (top) and log densities (bottom) of the GEV and the bGEV with
+#|   $\mu = 0$, $\sigma = 1$ and $\xi = 0.4$, and mixing settings $p_a = 0.1$,
+#|   $p_b = 0.2$ and $c_1 = c_2 = 5$. The dotted lines mark $a$ and $b$, and the
+#|   dashed line the lower endpoint of the GEV, $-2.5$. The two densities
+#|   coincide above $b$; below $a$ the bGEV has a Gumbel tail, and between $a$
+#|   and $b$ its density has a second, local mode. Log densities below $-50$ are
+#|   not shown.
+## Packages and plot theme
+library(blendedGEV)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+theme_set(theme_bw(base_size = 14))
+
+## Parameters, blending region and lower endpoint of the GEV
+mu <- 0
+sigma <- 1
+xi <- 0.4
+mixlim <- qgev(c(0.1, 0.2), mu, sigma, xi)
+endpt <- mu - sigma / xi
+
+## Densities and log densities of the two distributions
+dens <- tibble(x = seq(-3, 4, by = 0.005)) |>
+    mutate(
+        GEV = dgev(x, mu, sigma, xi),
+        bGEV = dbgev(x, mu, sigma, xi)
+    ) |>
+    pivot_longer(c(GEV, bGEV), names_to = "dist", values_to = "Density") |>
+    mutate(
+        `Log density` = log(Density),
+        dist = factor(dist, levels = c("GEV", "bGEV"))
+    ) |>
+    pivot_longer(
+        c(Density, `Log density`), names_to = "scale", values_to = "value"
+    ) |>
+    filter(value > -50)
+
+## Figure
+ggplot(dens, aes(x, value, colour = dist, linetype = dist)) +
+    geom_vline(xintercept = mixlim, colour = "grey50", linetype = "dotted") +
+    geom_vline(xintercept = endpt, colour = "grey50", linetype = "dashed") +
+    geom_line(linewidth = 0.8) +
+    facet_wrap(vars(scale), ncol = 1, scales = "free_y") +
+    labs(x = "x", y = NULL, colour = NULL, linetype = NULL) +
+    theme(legend.position = "top")
+```
+
 ## Caveats
 
 **The bGEV covers only $\xi \geq 0$.** It does not apply to data with a bounded
@@ -128,6 +187,15 @@ coincide. Probabilities of block maxima below $b$, which make up the lowest 20%
 of them for $p_b = 0.2$, come from the Gumbel tail and the blending, and have no
 justification from extreme value theory. This is the intended trade-off, since
 the quantities of interest, such as return levels, lie in the upper tail.
+
+**The density can have a second mode.** Between $a$ and $b$, the blending can
+produce a local maximum and minimum in the density that neither the GEV nor the
+Gumbel has. With $p_a = 0.1$, $p_b = 0.2$ and $c_1 = c_2 = 5$, this happens for
+$\xi$ above about 0.33, whatever the values of $\mu$ and $\sigma$, as @fig-dens
+shows for $\xi = 0.4$. The extra mode lies in the lower part of the
+distribution, which the bGEV does not aim to model, but it means that the shape
+of the density between $a$ and $b$ comes from the construction, not from the
+data.
 
 **The mixing parameters are fixed, not estimated.** The values of $p_a$, $p_b$,
 $c_1$ and $c_2$ are chosen by the user. Different choices change the
