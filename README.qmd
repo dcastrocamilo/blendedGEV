@@ -45,6 +45,55 @@ You can install the development version of blendedGEV from
 pak::pak("dcastrocamilo/blendedGEV")
 ```
 
+## Usage
+
+The bGEV functions follow the R convention for distributions: `dbgev()` gives
+the density, `pbgev()` the distribution function, `qbgev()` the quantile
+function and `rbgev()` random values. They take the location `mu`, scale `sigma`
+and shape `xi` of the GEV part, with `xi >= 0`, and the settings of the blending
+region, by default `p_a = 0.1`, `p_b = 0.2` and `c_beta = 5`. The package also
+has `dgev()`, `pgev()` and `qgev()` for the GEV.
+
+```{r usage}
+library(blendedGEV)
+
+## Density and distribution function
+dbgev(c(5, 10, 15), mu = 10, sigma = 2, xi = 0.2)
+pbgev(c(5, 10, 15), mu = 10, sigma = 2, xi = 0.2)
+
+## Quantiles and random values
+qbgev(c(0.05, 0.15, 0.5), mu = 10, sigma = 2, xi = 0.2)
+set.seed(1)
+rbgev(5, mu = 10, sigma = 2, xi = 0.2)
+```
+
+Above the quantile of probability `p_b`, the bGEV equals the GEV, so both give
+the same return levels, such as the 100-year return level for annual maxima:
+
+```{r return-level}
+c(
+    bGEV = qbgev(1 - 1 / 100, mu = 10, sigma = 2, xi = 0.2),
+    GEV = qgev(1 - 1 / 100, mu = 10, sigma = 2, xi = 0.2)
+)
+```
+
+Below the quantile of probability `p_a`, the bGEV has a Gumbel tail, and unlike
+the GEV it has no lower endpoint. The GEV endpoint is `mu - sigma / xi`, so
+raising `xi` from 0.2 to 0.5 moves it from 0 to 6. An observation at 6 then has
+log density `-Inf` under the GEV (second column), but a finite one under the
+bGEV:
+
+```{r endpoint}
+xi <- c(0.2, 0.5)
+rbind(
+    bGEV = log(dbgev(6, mu = 10, sigma = 2, xi = xi)),
+    GEV = log(dgev(6, mu = 10, sigma = 2, xi = xi))
+)
+```
+
+The vignette, `vignette("blendedGEV")`, introduces the GEV, its limitations, the
+bGEV and its caveats.
+
 ## References
 
 ::: {#refs}

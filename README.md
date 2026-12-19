@@ -33,6 +33,66 @@ You can install the development version of blendedGEV from
 pak::pak("dcastrocamilo/blendedGEV")
 ```
 
+## Usage
+
+The bGEV functions follow the R convention for distributions: `dbgev()`
+gives the density, `pbgev()` the distribution function, `qbgev()` the
+quantile function and `rbgev()` random values. They take the location
+`mu`, scale `sigma` and shape `xi` of the GEV part, with `xi >= 0`, and
+the settings of the blending region, by default `p_a = 0.1`, `p_b = 0.2`
+and `c_beta = 5`. The package also has `dgev()`, `pgev()` and `qgev()`
+for the GEV.
+
+``` r
+library(blendedGEV)
+
+## Density and distribution function
+dbgev(c(5, 10, 15), mu = 10, sigma = 2, xi = 0.2)
+#> [1] 5.989214e-07 1.839397e-01 3.847968e-02
+pbgev(c(5, 10, 15), mu = 10, sigma = 2, xi = 0.2)
+#> [1] 6.341434e-08 3.678794e-01 8.766151e-01
+
+## Quantiles and random values
+qbgev(c(0.05, 0.15, 0.5), mu = 10, sigma = 2, xi = 0.2)
+#> [1]  8.001841  8.800257 10.760561
+set.seed(1)
+rbgev(5, mu = 10, sigma = 2, xi = 0.2)
+#> [1]  9.451141 10.023102 11.241115 15.969485  9.101611
+```
+
+Above the quantile of probability `p_b`, the bGEV equals the GEV, so
+both give the same return levels, such as the 100-year return level for
+annual maxima:
+
+``` r
+c(
+    bGEV = qbgev(1 - 1 / 100, mu = 10, sigma = 2, xi = 0.2),
+    GEV = qgev(1 - 1 / 100, mu = 10, sigma = 2, xi = 0.2)
+)
+#>     bGEV      GEV 
+#> 25.09365 25.09365
+```
+
+Below the quantile of probability `p_a`, the bGEV has a Gumbel tail, and
+unlike the GEV it has no lower endpoint. The GEV endpoint is
+`mu - sigma / xi`, so raising `xi` from 0.2 to 0.5 moves it from 0 to 6.
+An observation at 6 then has log density `-Inf` under the GEV (second
+column), but a finite one under the bGEV:
+
+``` r
+xi <- c(0.2, 0.5)
+rbind(
+    bGEV = log(dbgev(6, mu = 10, sigma = 2, xi = xi)),
+    GEV = log(dgev(6, mu = 10, sigma = 2, xi = xi))
+)
+#>            [,1]      [,2]
+#> bGEV  -7.698533 -12.00729
+#> GEV  -10.488276      -Inf
+```
+
+The vignette, `vignette("blendedGEV")`, introduces the GEV, its
+limitations, the bGEV and its caveats.
+
 ## References
 
 <div id="refs" class="references csl-bib-body hanging-indent">

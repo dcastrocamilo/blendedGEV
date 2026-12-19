@@ -2,9 +2,14 @@
 
 export(dbgev)
 export(dgev)
+export(pbgev)
 export(pgev)
+export(qbgev)
 export(qgev)
+export(rbgev)
 importFrom(stats,
   dbeta,
-  pbeta
+  pbeta,
+  runif,
+  uniroot
 )
